@@ -16,7 +16,7 @@ use Illuminate\Support\Str;
 use Laravel\Sanctum\HasApiTokens;
 use Spatie\Permission\Traits\HasRoles;
 
-#[Fillable(['fullname', 'username', 'email', 'phone', 'password', 'google_id', 'referral_code', 'status'])]
+#[Fillable(['fullname', 'username', 'email', 'phone', 'password', 'google_id', 'referral_code', 'status', 'has_accepted_policy'])]
 #[Hidden(['password', 'remember_token'])]
 class User extends Authenticatable
 {
@@ -33,6 +33,7 @@ class User extends Authenticatable
         return [
             'email_verified_at' => 'datetime',
             'password' => 'hashed',
+            'has_accepted_policy' => 'boolean',
         ];
     }
 

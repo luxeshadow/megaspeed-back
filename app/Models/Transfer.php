@@ -14,6 +14,15 @@ class Transfer extends Model
 {
     use SoftDeletes;
 
+    protected static function booted(): void
+    {
+        static::saving(function (Transfer $transfer): void {
+            if (! $transfer->exists || $transfer->isDirty('status')) {
+                $transfer->status_updated_at = now();
+            }
+        });
+    }
+
     /**
      * @return array<string, string>
      */
@@ -25,6 +34,7 @@ class Transfer extends Model
             'deposit_id' => 'integer',
             'funding_method' => TransferFundingMethodEnum::class,
             'status' => TransferStatusEnum::class,
+            'status_updated_at' => 'datetime',
             'send_amount' => 'decimal:2',
             'receive_amount' => 'decimal:2',
             'transfer_rate' => 'decimal:6',

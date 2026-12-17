@@ -26,6 +26,7 @@ return new class extends Migration
             $table->decimal('transfer_rate', 18, 6);
             $table->string('destination_currency', 3);
             $table->string('status')->default('pending');
+            $table->timestamp('status_updated_at')->nullable();
             $table->softDeletes();
             $table->timestamps();
         });

@@ -2049,6 +2049,455 @@
                     }
                 ]
             }
+        },
+        "/api/transfers": {
+            "get": {
+                "tags": [
+                    "Transfers"
+                ],
+                "summary": "Lister ses transferts ; tous pour un admin",
+                "operationId": "listTransfers",
+                "parameters": [
+                    {
+                        "name": "status",
+                        "in": "query",
+                        "schema": {
+                            "type": "string",
+                            "enum": [
+                                "pending",
+                                "ready_to_send",
+                                "processing",
+                                "completed",
+                                "failed",
+                                "cancelled"
+                            ]
+                        }
+                    },
+                    {
+                        "name": "funding_method",
+                        "in": "query",
+                        "schema": {
+                            "type": "string",
+                            "enum": [
+                                "wallet",
+                                "deposit"
+                            ]
+                        }
+                    },
+                    {
+                        "name": "per_page",
+                        "in": "query",
+                        "schema": {
+                            "type": "integer",
+                            "minimum": 1,
+                            "maximum": 100,
+                            "default": 15
+                        }
+                    },
+                    {
+                        "name": "page",
+                        "in": "query",
+                        "schema": {
+                            "type": "integer",
+                            "minimum": 1
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "Succès",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/TransferCollection"
+                                }
+                            }
+                        }
+                    },
+                    "401": {
+                        "description": "Non authentifié"
+                    },
+                    "403": {
+                        "description": "Accès refusé"
+                    },
+                    "404": {
+                        "description": "Ressource introuvable"
+                    },
+                    "422": {
+                        "description": "Données invalides, solde insuffisant ou taux indisponible"
+                    }
+                },
+                "security": [
+                    {
+                        "sanctum": []
+                    }
+                ]
+            }
+        },
+        "/api/transfers/my": {
+            "get": {
+                "tags": [
+                    "Transfers"
+                ],
+                "summary": "Lister uniquement ses propres transferts, même pour un admin",
+                "operationId": "myTransfers",
+                "parameters": [
+                    {
+                        "name": "status",
+                        "in": "query",
+                        "schema": {
+                            "type": "string",
+                            "enum": [
+                                "pending",
+                                "ready_to_send",
+                                "processing",
+                                "completed",
+                                "failed",
+                                "cancelled"
+                            ]
+                        }
+                    },
+                    {
+                        "name": "funding_method",
+                        "in": "query",
+                        "schema": {
+                            "type": "string",
+                            "enum": [
+                                "wallet",
+                                "deposit"
+                            ]
+                        }
+                    },
+                    {
+                        "name": "per_page",
+                        "in": "query",
+                        "schema": {
+                            "type": "integer",
+                            "minimum": 1,
+                            "maximum": 100,
+                            "default": 15
+                        }
+                    },
+                    {
+                        "name": "page",
+                        "in": "query",
+                        "schema": {
+                            "type": "integer",
+                            "minimum": 1
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "Succès",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/TransferCollection"
+                                }
+                            }
+                        }
+                    },
+                    "401": {
+                        "description": "Non authentifié"
+                    },
+                    "403": {
+                        "description": "Accès refusé"
+                    },
+                    "404": {
+                        "description": "Ressource introuvable"
+                    },
+                    "422": {
+                        "description": "Données invalides, solde insuffisant ou taux indisponible"
+                    }
+                },
+                "security": [
+                    {
+                        "sanctum": []
+                    }
+                ]
+            }
+        },
+        "/api/transfers/customer": {
+            "get": {
+                "tags": [
+                    "Transfers"
+                ],
+                "summary": "Rechercher les transferts par username ou email du client - admin",
+                "operationId": "customerTransfers",
+                "parameters": [
+                    {
+                        "name": "credential",
+                        "in": "query",
+                        "description": "Username ou adresse e-mail du client",
+                        "required": true,
+                        "schema": {
+                            "type": "string",
+                            "example": "alice"
+                        }
+                    },
+                    {
+                        "name": "status",
+                        "in": "query",
+                        "schema": {
+                            "type": "string",
+                            "enum": [
+                                "pending",
+                                "ready_to_send",
+                                "processing",
+                                "completed",
+                                "failed",
+                                "cancelled"
+                            ]
+                        }
+                    },
+                    {
+                        "name": "funding_method",
+                        "in": "query",
+                        "schema": {
+                            "type": "string",
+                            "enum": [
+                                "wallet",
+                                "deposit"
+                            ]
+                        }
+                    },
+                    {
+                        "name": "per_page",
+                        "in": "query",
+                        "schema": {
+                            "type": "integer",
+                            "minimum": 1,
+                            "maximum": 100,
+                            "default": 15
+                        }
+                    },
+                    {
+                        "name": "page",
+                        "in": "query",
+                        "schema": {
+                            "type": "integer",
+                            "minimum": 1
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "Succès",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/TransferCollection"
+                                }
+                            }
+                        }
+                    },
+                    "401": {
+                        "description": "Non authentifié"
+                    },
+                    "403": {
+                        "description": "Accès refusé"
+                    },
+                    "404": {
+                        "description": "Ressource introuvable"
+                    },
+                    "422": {
+                        "description": "Données invalides, solde insuffisant ou taux indisponible"
+                    }
+                },
+                "security": [
+                    {
+                        "sanctum": []
+                    }
+                ]
+            }
+        },
+        "/api/transfers/{transfer}": {
+            "get": {
+                "tags": [
+                    "Transfers"
+                ],
+                "summary": "Consulter un transfert propriétaire ou admin",
+                "operationId": "showTransfer",
+                "parameters": [
+                    {
+                        "name": "transfer",
+                        "in": "path",
+                        "required": true,
+                        "schema": {
+                            "type": "integer"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "Succès",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/TransferResponse"
+                                }
+                            }
+                        }
+                    },
+                    "401": {
+                        "description": "Non authentifié"
+                    },
+                    "403": {
+                        "description": "Accès refusé"
+                    },
+                    "404": {
+                        "description": "Ressource introuvable"
+                    },
+                    "422": {
+                        "description": "Données invalides, solde insuffisant ou taux indisponible"
+                    }
+                },
+                "security": [
+                    {
+                        "sanctum": []
+                    }
+                ]
+            }
+        },
+        "/api/transfers/direct": {
+            "post": {
+                "tags": [
+                    "Transfers"
+                ],
+                "summary": "Créer un transfert avec dépôt en attente, sans versement",
+                "operationId": "createDirectTransfer",
+                "requestBody": {
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "$ref": "#/components/schemas/CreateDirectTransferRequest"
+                            }
+                        }
+                    },
+                    "required": true
+                },
+                "responses": {
+                    "201": {
+                        "description": "Succès",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/TransferResponse"
+                                }
+                            }
+                        }
+                    },
+                    "401": {
+                        "description": "Non authentifié"
+                    },
+                    "403": {
+                        "description": "Accès refusé"
+                    },
+                    "404": {
+                        "description": "Ressource introuvable"
+                    },
+                    "422": {
+                        "description": "Données invalides, solde insuffisant ou taux indisponible"
+                    }
+                },
+                "security": [
+                    {
+                        "sanctum": []
+                    }
+                ]
+            }
+        },
+        "/api/transfers/wallet": {
+            "post": {
+                "tags": [
+                    "Transfers"
+                ],
+                "summary": "Débiter le portefeuille et créer un transfert prêt à envoyer",
+                "operationId": "createWalletTransfer",
+                "requestBody": {
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "$ref": "#/components/schemas/CreateWalletTransferRequest"
+                            }
+                        }
+                    },
+                    "required": true
+                },
+                "responses": {
+                    "201": {
+                        "description": "Succès",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/TransferResponse"
+                                }
+                            }
+                        }
+                    },
+                    "401": {
+                        "description": "Non authentifié"
+                    },
+                    "403": {
+                        "description": "Accès refusé"
+                    },
+                    "404": {
+                        "description": "Ressource introuvable"
+                    },
+                    "422": {
+                        "description": "Données invalides, solde insuffisant ou taux indisponible"
+                    }
+                },
+                "security": [
+                    {
+                        "sanctum": []
+                    }
+                ]
+            }
+        },
+        "/api/wallets/my": {
+            "get": {
+                "tags": [
+                    "Wallets"
+                ],
+                "summary": "Récupérer mon portefeuille",
+                "operationId": "getMyWallet",
+                "responses": {
+                    "200": {
+                        "description": "Portefeuille retourné",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "type": "object",
+                                    "properties": {
+                                        "data": {
+                                            "$ref": "#/components/schemas/Wallet"
+                                        }
+                                    },
+                                    "required": [
+                                        "data"
+                                    ]
+                                }
+                            }
+                        }
+                    },
+                    "401": {
+                        "description": "Non authentifié"
+                    },
+                    "403": {
+                        "description": "Compte inactif"
+                    },
+                    "404": {
+                        "description": "Portefeuille introuvable"
+                    }
+                },
+                "security": [
+                    {
+                        "sanctum": []
+                    }
+                ]
+            }
         }
     },
     "components": {
@@ -2212,6 +2661,53 @@
                     "currency",
                     "phone_code",
                     "status"
+                ]
+            },
+            "CreateDirectTransferRequest": {
+                "type": "object",
+                "properties": {
+                    "recipient_account_id": {
+                        "type": "integer",
+                        "example": 1
+                    },
+                    "send_amount": {
+                        "type": "number",
+                        "description": "Montant en CAD, maximum deux décimales",
+                        "minimum": 0,
+                        "maximum": 50,
+                        "exclusiveMinimum": true,
+                        "example": 25
+                    },
+                    "payment_method_id": {
+                        "type": "integer",
+                        "example": 1
+                    }
+                },
+                "required": [
+                    "recipient_account_id",
+                    "send_amount",
+                    "payment_method_id"
+                ]
+            },
+            "CreateWalletTransferRequest": {
+                "type": "object",
+                "properties": {
+                    "recipient_account_id": {
+                        "type": "integer",
+                        "example": 1
+                    },
+                    "send_amount": {
+                        "type": "number",
+                        "description": "Montant en CAD, maximum deux décimales",
+                        "minimum": 0,
+                        "maximum": 50,
+                        "exclusiveMinimum": true,
+                        "example": 25
+                    }
+                },
+                "required": [
+                    "recipient_account_id",
+                    "send_amount"
                 ]
             },
             "DepositCollection": {
@@ -2550,6 +3046,11 @@
             "GoogleLoginRequest": {
                 "type": "object",
                 "properties": {
+                    "has_accepted_policy": {
+                        "type": "boolean",
+                        "description": "Acceptation de la politique de confidentialité obligatoire pour toute nouvelle inscription",
+                        "example": true
+                    },
                     "token": {
                         "type": "string",
                         "description": "ID token fourni par Google",
@@ -3046,6 +3547,11 @@
             "RegisterRequest": {
                 "type": "object",
                 "properties": {
+                    "has_accepted_policy": {
+                        "type": "boolean",
+                        "description": "Acceptation de la politique de confidentialité obligatoire pour toute nouvelle inscription",
+                        "example": true
+                    },
                     "fullname": {
                         "type": "string",
                         "example": "Alice Dupont"
@@ -3081,7 +3587,8 @@
                     "username",
                     "email",
                     "phone",
-                    "password"
+                    "password",
+                    "has_accepted_policy"
                 ]
             },
             "ResetPasswordRequest": {
@@ -3337,6 +3844,199 @@
                     "accounts"
                 ]
             },
+            "TransferCollection": {
+                "type": "object",
+                "properties": {
+                    "data": {
+                        "type": "array",
+                        "items": {
+                            "$ref": "#/components/schemas/Transfer"
+                        }
+                    },
+                    "links": {
+                        "type": "object",
+                        "description": "Liens de pagination"
+                    },
+                    "meta": {
+                        "type": "object",
+                        "properties": {
+                            "current_page": {
+                                "type": "integer"
+                            },
+                            "last_page": {
+                                "type": "integer"
+                            },
+                            "per_page": {
+                                "type": "integer"
+                            },
+                            "total": {
+                                "type": "integer"
+                            }
+                        }
+                    }
+                },
+                "required": [
+                    "data",
+                    "links",
+                    "meta"
+                ]
+            },
+            "TransferResponse": {
+                "type": "object",
+                "properties": {
+                    "data": {
+                        "$ref": "#/components/schemas/Transfer"
+                    }
+                },
+                "required": [
+                    "data"
+                ]
+            },
+            "Transfer": {
+                "type": "object",
+                "title": "Transfer",
+                "properties": {
+                    "id": {
+                        "type": "integer",
+                        "format": "int64",
+                        "readOnly": true,
+                        "example": 1
+                    },
+                    "sender_id": {
+                        "type": "integer",
+                        "format": "int64",
+                        "example": 1
+                    },
+                    "recipient_account_id": {
+                        "type": "integer",
+                        "format": "int64",
+                        "example": 1
+                    },
+                    "deposit": {
+                        "oneOf": [
+                            {
+                                "$ref": "#/components/schemas/Deposit"
+                            },
+                            {
+                                "type": "object",
+                                "nullable": true,
+                                "enum": [
+                                    null
+                                ]
+                            }
+                        ],
+                        "readOnly": true
+                    },
+                    "recipient_account": {
+                        "$ref": "#/components/schemas/RecipientAccount"
+                    },
+                    "deposit_id": {
+                        "type": "integer",
+                        "format": "int64",
+                        "nullable": true,
+                        "example": 1
+                    },
+                    "transfer_reference": {
+                        "type": "string",
+                        "maxLength": 255,
+                        "example": "TRF-20261203-0001"
+                    },
+                    "funding_method": {
+                        "type": "string",
+                        "enum": [
+                            "wallet",
+                            "deposit"
+                        ],
+                        "example": "deposit"
+                    },
+                    "send_amount": {
+                        "type": "string",
+                        "description": "Montant envoyé en CAD, maximum 50.00",
+                        "example": "25.00"
+                    },
+                    "source_currency": {
+                        "type": "string",
+                        "maxLength": 3,
+                        "example": "CAD"
+                    },
+                    "execution_method": {
+                        "type": "string",
+                        "nullable": true,
+                        "maxLength": 255
+                    },
+                    "execution_method_reference": {
+                        "type": "string",
+                        "nullable": true,
+                        "maxLength": 255
+                    },
+                    "receive_amount": {
+                        "type": "string",
+                        "description": "Décimal à 2 chiffres après la virgule, sérialisé en chaîne.",
+                        "example": "100.00"
+                    },
+                    "transfer_rate": {
+                        "type": "string",
+                        "description": "Décimal à 6 chiffres après la virgule, sérialisé en chaîne.",
+                        "example": "1.000000"
+                    },
+                    "destination_currency": {
+                        "type": "string",
+                        "maxLength": 3,
+                        "example": "XOF"
+                    },
+                    "status": {
+                        "type": "string",
+                        "enum": [
+                            "pending",
+                            "ready_to_send",
+                            "processing",
+                            "completed",
+                            "failed",
+                            "cancelled"
+                        ],
+                        "example": "pending"
+                    },
+                    "status_updated_at": {
+                        "type": "string",
+                        "format": "date-time",
+                        "description": "Date de création ou du dernier changement de statut",
+                        "nullable": true,
+                        "readOnly": true
+                    },
+                    "created_at": {
+                        "type": "string",
+                        "format": "date-time",
+                        "nullable": true,
+                        "readOnly": true,
+                        "example": "2026-12-03T12:00:00.000000Z"
+                    },
+                    "deleted_at": {
+                        "type": "string",
+                        "format": "date-time",
+                        "nullable": true,
+                        "readOnly": true
+                    },
+                    "updated_at": {
+                        "type": "string",
+                        "format": "date-time",
+                        "nullable": true,
+                        "readOnly": true,
+                        "example": "2026-12-03T12:00:00.000000Z"
+                    }
+                },
+                "required": [
+                    "sender_id",
+                    "recipient_account_id",
+                    "transfer_reference",
+                    "funding_method",
+                    "send_amount",
+                    "source_currency",
+                    "receive_amount",
+                    "transfer_rate",
+                    "destination_currency",
+                    "status"
+                ]
+            },
             "UpdateCountryRequest": {
                 "type": "object",
                 "description": "Tous les champs sont facultatifs. Envoyer flag vide pour retirer le drapeau.",
@@ -3476,6 +4176,11 @@
                 "type": "object",
                 "title": "User",
                 "properties": {
+                    "has_accepted_policy": {
+                        "type": "boolean",
+                        "description": "Acceptation de la politique de confidentialité obligatoire pour toute nouvelle inscription",
+                        "example": true
+                    },
                     "id": {
                         "type": "integer",
                         "format": "int64",
@@ -3683,6 +4388,14 @@
         {
             "name": "Recipients",
             "description": "Gestion des destinataires du compte connecté"
+        },
+        {
+            "name": "Transfers",
+            "description": "Création et consultation des transferts. Envoi prestataire non raccordé."
+        },
+        {
+            "name": "Wallets",
+            "description": "Portefeuille de l’utilisateur connecté"
         }
     ]
 }

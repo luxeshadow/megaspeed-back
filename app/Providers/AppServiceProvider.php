@@ -11,6 +11,7 @@ use App\Models\Recipient;
 use App\Models\RecipientAccount;
 use App\Models\Referral;
 use App\Models\Transfer;
+use App\Models\Wallet;
 use App\Policies\Countries\CountryPolicy;
 use App\Policies\Deposits\DepositPolicy;
 use App\Policies\ExchangeRates\ExchangeRatePolicy;
@@ -20,6 +21,7 @@ use App\Policies\RecipientAccounts\RecipientAccountPolicy;
 use App\Policies\Recipients\RecipientPolicy;
 use App\Policies\Referrals\ReferralPolicy;
 use App\Policies\Transfers\TransferPolicy;
+use App\Policies\Wallets\WalletPolicy;
 use Illuminate\Support\Facades\Gate;
 use Illuminate\Support\ServiceProvider;
 
@@ -38,6 +40,7 @@ class AppServiceProvider extends ServiceProvider
      */
     public function boot(): void
     {
+        Gate::policy(Wallet::class, WalletPolicy::class);
         Gate::policy(Recipient::class, RecipientPolicy::class);
         Gate::policy(RecipientAccount::class, RecipientAccountPolicy::class);
         Gate::policy(Referral::class, ReferralPolicy::class);

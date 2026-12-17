@@ -37,7 +37,7 @@ class AuthController extends Controller
     {
         $data = $request->validated();
 
-        return response()->json($action->execute($data['token'], $data['referral_code'] ?? null));
+        return response()->json($action->execute($data['token'], $data['referral_code'] ?? null, (bool) ($data['has_accepted_policy'] ?? false)));
     }
 
     public function forgotPassword(SendUserOtpRequest $request, SendUserOtpAction $action): JsonResponse

@@ -27,6 +27,7 @@ class StoreUserRequest extends FormRequest
             'email' => ['required', 'email', 'max:255', 'unique:users,email'],
             'phone' => ['required', 'string', 'max:255'],
             'password' => ['required', 'string', 'min:8'],
+            'has_accepted_policy' => ['required', 'boolean', 'accepted'],
             'referral_code' => ['nullable', 'string', 'max:255', 'exists:users,referral_code'],
         ];
     }
@@ -34,6 +35,8 @@ class StoreUserRequest extends FormRequest
     public function messages(): array
     {
         return [
+            'has_accepted_policy.required' => 'Vous devez accepter la politique de confidentialité.',
+            'has_accepted_policy.accepted' => 'Vous devez accepter la politique de confidentialité.',
             'fullname.required' => 'Le nom complet est obligatoire.',
             'username.required' => 'Le nom d’utilisateur est obligatoire.',
             'username.alpha_dash' => 'Le nom d’utilisateur doit contenir uniquement des lettres, des chiffres, des tirets ou des underscores.',

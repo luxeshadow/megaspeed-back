@@ -22,6 +22,7 @@ return new class extends Migration
             $table->string('google_id')->nullable()->unique();
             $table->string('referral_code')->nullable()->unique();
             $table->string('status')->default('active');
+            $table->boolean('has_accepted_policy')->default(false);
             $table->rememberToken();
             $table->softDeletes();
             $table->timestamps();

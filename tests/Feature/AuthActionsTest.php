@@ -6,16 +6,18 @@ use App\Actions\Auth\LoginUserAction;
 use App\Actions\Auth\LogoutUserAction;
 use App\Actions\Auth\RegisterUserAction;
 use App\Actions\Auth\ResetUserPasswordAction;
-use App\Actions\Auth\SendPasswordResetLinkAction;
+use App\Actions\Auth\SendUserOtpAction;
+use App\Actions\Auth\VerifyUserOtpAction;
 use App\Enums\Users\UserRolesEnum;
-use App\Mail\PasswordResetLinkMail;
+use App\Mail\OtpMail;
 use App\Models\User;
 use Illuminate\Foundation\Testing\LazilyRefreshDatabase;
+use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\Hash;
 use Illuminate\Support\Facades\Mail;
-use Illuminate\Support\Facades\Password;
 use Illuminate\Validation\ValidationException;
 use Laravel\Sanctum\PersonalAccessToken;
+use Symfony\Component\HttpKernel\Exception\HttpException;
 use Tests\TestCase;
 
 class AuthActionsTest extends TestCase
@@ -26,13 +28,22 @@ class AuthActionsTest extends TestCase
     {
         Mail::fake();
 
-        $user = (new RegisterUserAction)->execute([
-            'name' => 'Alice',
+        $result = app(RegisterUserAction::class)->execute([
+            'fullname' => 'Alice',
+            'username' => 'alice',
+            'phone' => '+15145550123',
+            'has_accepted_policy' => true,
             'email' => 'alice@example.com',
             'password' => 'Secret-password-123!',
         ]);
 
-        $this->assertDatabaseHas('users', ['id' => $user->id, 'name' => 'Alice', 'email' => 'alice@example.com']);
+        $user = $result['user'];
+        $this->assertSame('5.00', $result['wallet']->fresh()->balance);
+        $this->assertDatabaseHas('wallet_transactions', ['wallet_id' => $result['wallet']->id, 'type' => 'bonus', 'direction' => 'credit', 'amount' => '5.00']);
+        $this->assertDatabaseHas('users', ['id' => $user->id, 'fullname' => 'Alice',
+            'username' => 'alice',
+            'phone' => '+15145550123',
+            'has_accepted_policy' => true, 'email' => 'alice@example.com']);
         $this->assertTrue(Hash::check('Secret-password-123!', $user->password));
         $this->assertTrue($user->hasRole(UserRolesEnum::CUSTOMER->value));
         $this->assertNull($user->email_verified_at);
@@ -44,7 +55,7 @@ class AuthActionsTest extends TestCase
         $user = User::factory()->unverified()->create();
         Mail::fake();
 
-        $result = (new LoginUserAction)->execute(['email' => $user->email, 'password' => 'password']);
+        $result = (new LoginUserAction)->execute(['credential' => $user->email, 'password' => 'password']);
 
         $this->assertTrue($result['user']->is($user));
         $this->assertTrue(PersonalAccessToken::findToken($result['token'])->tokenable->is($user));
@@ -56,10 +67,10 @@ class AuthActionsTest extends TestCase
         $user = User::factory()->create();
 
         try {
-            (new LoginUserAction)->execute(['email' => $user->email, 'password' => 'wrong-password']);
+            (new LoginUserAction)->execute(['credential' => $user->email, 'password' => 'wrong-password']);
             $this->fail('Les identifiants incorrects doivent être refusés.');
         } catch (ValidationException $exception) {
-            $this->assertSame(['Email ou mot de passe incorrect.'], $exception->errors()['email']);
+            $this->assertSame(['Identifiant ou mot de passe incorrect.'], $exception->errors()['credential']);
         }
 
         $this->assertDatabaseCount('personal_access_tokens', 0);
@@ -69,7 +80,7 @@ class AuthActionsTest extends TestCase
     {
         $this->expectException(ValidationException::class);
 
-        (new LoginUserAction)->execute(['email' => 'unknown@example.com', 'password' => 'password']);
+        (new LoginUserAction)->execute(['credential' => 'unknown@example.com', 'password' => 'password']);
     }
 
     public function test_logout_only_revokes_the_current_token(): void
@@ -95,19 +106,31 @@ class AuthActionsTest extends TestCase
         $this->assertDatabaseHas('personal_access_tokens', ['id' => $other->accessToken->id]);
     }
 
-    public function test_password_reset_email_contains_a_valid_frontend_link(): void
+    protected function setUp(): void
+    {
+        parent::setUp();
+        config(['cache.default' => 'array', 'cache.limiter' => 'array']);
+        Cache::flush();
+    }
+
+    private function resetToken(User $user): string
+    {
+        Mail::fake();
+        app(SendUserOtpAction::class)->execute($user);
+        $mail = Mail::sent(OtpMail::class)->first();
+
+        return app(VerifyUserOtpAction::class)->execute($user->email, $mail->otp);
+    }
+
+    public function test_password_reset_email_contains_a_six_character_otp(): void
     {
         $user = User::factory()->create();
-        config(['app.frontend_url' => 'https://megaspeed.example/']);
         Mail::fake();
+        app(SendUserOtpAction::class)->execute($user);
 
-        (new SendPasswordResetLinkAction)->execute($user);
-
-        Mail::assertSent(PasswordResetLinkMail::class, function (PasswordResetLinkMail $mail) use ($user): bool {
-            parse_str(parse_url($mail->resetUrl, PHP_URL_QUERY), $query);
-            $this->assertSame('https://megaspeed.example/auth/new-password', strtok($mail->resetUrl, '?'));
-            $this->assertSame($user->email, $query['email']);
-            $this->assertTrue(Password::tokenExists($user, $query['token']));
+        Mail::assertSent(OtpMail::class, function (OtpMail $mail) use ($user): bool {
+            $this->assertMatchesRegularExpression('/^[A-Z0-9]{6}$/', $mail->otp);
+            $this->assertSame(hash('sha256', $mail->otp), Cache::get("password-reset:otp:{$user->email}"));
             $mail->assertSeeInHtml('Megaspeed');
 
             return $mail->hasTo($user->email);
@@ -117,42 +140,48 @@ class AuthActionsTest extends TestCase
     public function test_password_reset_emails_are_throttled(): void
     {
         $user = User::factory()->create();
-        Password::createToken($user);
         Mail::fake();
+        app(SendUserOtpAction::class)->execute($user);
 
         try {
-            (new SendPasswordResetLinkAction)->execute($user);
+            app(SendUserOtpAction::class)->execute($user);
             $this->fail('Un second envoi immédiat doit être refusé.');
-        } catch (ValidationException $exception) {
-            $this->assertArrayHasKey('email', $exception->errors());
+        } catch (HttpException $exception) {
+            $this->assertSame(429, $exception->getStatusCode());
         }
 
-        Mail::assertNothingSent();
+        Mail::assertSentCount(1);
     }
 
-    public function test_password_reset_changes_password_revokes_tokens_and_consumes_the_link(): void
+    public function test_password_reset_changes_password_revokes_tokens_and_consumes_the_token(): void
     {
         $user = User::factory()->create();
         $oldRememberToken = $user->remember_token;
         $user->createToken('device');
-        $token = Password::createToken($user);
+        $token = $this->resetToken($user);
+        $this->assertNull(Cache::get("password-reset:otp:{$user->email}"));
 
-        (new ResetUserPasswordAction)->execute($user, $token, 'New-password-123!');
+        app(ResetUserPasswordAction::class)->execute([
+            'email' => $user->email, 'token' => $token, 'password' => 'New-password-123!',
+        ]);
 
         $this->assertTrue(Hash::check('New-password-123!', $user->fresh()->password));
         $this->assertNotSame($oldRememberToken, $user->fresh()->remember_token);
         $this->assertDatabaseCount('personal_access_tokens', 0);
-        $this->assertFalse(Password::tokenExists($user, $token));
+        $this->assertNull(Cache::get("password-reset:token:{$user->email}"));
     }
 
-    public function test_password_reset_rejects_an_invalid_link_without_changing_credentials(): void
+    public function test_password_reset_rejects_an_invalid_token_without_changing_credentials(): void
     {
         $user = User::factory()->create();
         $user->createToken('device');
+        $this->resetToken($user);
 
         try {
-            (new ResetUserPasswordAction)->execute($user, 'invalid-token', 'New-password-123!');
-            $this->fail('Un lien invalide doit être refusé.');
+            app(ResetUserPasswordAction::class)->execute([
+                'email' => $user->email, 'token' => 'invalid-token', 'password' => 'New-password-123!',
+            ]);
+            $this->fail('Un token invalide doit être refusé.');
         } catch (ValidationException $exception) {
             $this->assertArrayHasKey('token', $exception->errors());
         }
@@ -161,31 +190,34 @@ class AuthActionsTest extends TestCase
         $this->assertDatabaseCount('personal_access_tokens', 1);
     }
 
-    public function test_password_reset_rejects_an_expired_link(): void
+    public function test_password_reset_rejects_an_expired_token(): void
     {
         $this->freezeTime();
         $user = User::factory()->create();
-        $token = Password::createToken($user);
-        $this->travel(61)->minutes();
-
+        $token = $this->resetToken($user);
+        $this->travel(11)->minutes();
         $this->expectException(ValidationException::class);
 
-        (new ResetUserPasswordAction)->execute($user, $token, 'New-password-123!');
+        app(ResetUserPasswordAction::class)->execute([
+            'email' => $user->email, 'token' => $token, 'password' => 'New-password-123!',
+        ]);
     }
 
-    public function test_password_reset_rejects_the_previous_password_without_consuming_the_link(): void
+    public function test_password_reset_rejects_the_previous_password_without_consuming_the_token(): void
     {
         $user = User::factory()->create();
-        $token = Password::createToken($user);
+        $token = $this->resetToken($user);
 
         try {
-            (new ResetUserPasswordAction)->execute($user, $token, 'password');
+            app(ResetUserPasswordAction::class)->execute([
+                'email' => $user->email, 'token' => $token, 'password' => 'password',
+            ]);
             $this->fail('Le nouveau mot de passe doit être différent.');
         } catch (ValidationException $exception) {
             $this->assertArrayHasKey('password', $exception->errors());
         }
 
-        $this->assertTrue(Password::tokenExists($user, $token));
+        $this->assertSame(hash('sha256', $token), Cache::get("password-reset:token:{$user->email}"));
         $this->assertTrue(Hash::check('password', $user->fresh()->password));
     }
 }

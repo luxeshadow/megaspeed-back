@@ -9,6 +9,7 @@ use App\Enums\Users\UserRolesEnum;
 use App\Enums\WalletTransactions\WalletTransactionTypeEnum;
 use App\Models\User;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Validator;
 use Spatie\Permission\Models\Role;
 
 class RegisterUserAction
@@ -21,6 +22,11 @@ class RegisterUserAction
 
     public function execute(array $data): array
     {
+        Validator::make($data, ['has_accepted_policy' => ['required', 'boolean', 'accepted']], [
+            'has_accepted_policy.required' => 'Vous devez accepter la politique de confidentialité.',
+            'has_accepted_policy.accepted' => 'Vous devez accepter la politique de confidentialité.',
+        ])->validate();
+
         return DB::transaction(function () use ($data): array {
             $user = User::create([
                 'fullname' => $data['fullname'],
@@ -29,6 +35,7 @@ class RegisterUserAction
                 'phone' => $data['phone'],
                 'password' => $data['password'],
                 'status' => 'active',
+                'has_accepted_policy' => true,
                 'google_id' => $data['google_id'] ?? null,
             ]);
 

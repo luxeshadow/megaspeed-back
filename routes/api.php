@@ -8,6 +8,8 @@ use App\Http\Controllers\ExchangeRates\ExchangeRateController;
 use App\Http\Controllers\Operators\OperatorController;
 use App\Http\Controllers\PaymentMethods\PaymentMethodController;
 use App\Http\Controllers\Recipients\RecipientController;
+use App\Http\Controllers\Transfers\TransferController;
+use App\Http\Controllers\Wallets\WalletController;
 use Illuminate\Support\Facades\Route;
 
 Route::prefix('auth')->name('auth.')->group(function () {
@@ -25,6 +27,13 @@ Route::prefix('auth')->name('auth.')->group(function () {
 });
 
 Route::middleware('auth:sanctum')->group(function () {
+    Route::get('wallets/my', [WalletController::class, 'my'])->name('wallets.my');
+    Route::get('transfers', [TransferController::class, 'index'])->name('transfers.index');
+    Route::post('transfers/direct', [TransferController::class, 'direct'])->name('transfers.direct');
+    Route::post('transfers/wallet', [TransferController::class, 'wallet'])->name('transfers.wallet');
+    Route::get('transfers/my', [TransferController::class, 'my'])->name('transfers.my');
+    Route::get('transfers/customer', [TransferController::class, 'customer'])->name('transfers.customer');
+    Route::get('transfers/{transfer}', [TransferController::class, 'show'])->name('transfers.show');
     Route::post('devices', [DeviceController::class, 'store'])->name('devices.store');
     Route::apiResource('recipients', RecipientController::class);
     Route::apiResource('countries', CountryController::class);

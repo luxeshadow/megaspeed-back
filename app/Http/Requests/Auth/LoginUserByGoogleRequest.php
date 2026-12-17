@@ -23,6 +23,7 @@ class LoginUserByGoogleRequest extends FormRequest
     {
         return [
             'token' => ['required', 'string'],
+            'has_accepted_policy' => ['sometimes', 'boolean'],
             'referral_code' => ['nullable', 'string', 'max:255'],
         ];
     }

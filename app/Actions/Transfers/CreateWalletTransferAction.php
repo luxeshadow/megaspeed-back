@@ -3,6 +3,7 @@
 namespace App\Actions\Transfers;
 
 use App\Actions\Wallets\DebitWalletAction;
+use App\Enums\Transfers\TransferAmountLimitEnum;
 use App\Enums\Transfers\TransferFundingMethodEnum;
 use App\Enums\Transfers\TransferStatusEnum;
 use App\Enums\WalletTransactions\WalletTransactionTypeEnum;
@@ -33,6 +34,12 @@ class CreateWalletTransferAction
             if (! preg_match('/^\d{1,16}(\.\d{1,2})?$/', $amount) || bccomp($amount, '0', 2) <= 0) {
                 throw ValidationException::withMessages([
                     'send_amount' => ['Le montant doit être positif avec au maximum deux décimales.'],
+                ]);
+            }
+
+            if (bccomp($amount, TransferAmountLimitEnum::MAX_AMOUNT->value, 2) > 0) {
+                throw ValidationException::withMessages([
+                    'send_amount' => ['Le montant maximum par transfert est de '.TransferAmountLimitEnum::MAX_AMOUNT->value.' CAD.'],
                 ]);
             }
 

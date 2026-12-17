@@ -19,7 +19,7 @@ class LoginUserByGoogleAction
         private readonly RegisterUserAction $registerUser,
     ) {}
 
-    public function execute(string $googleToken, ?string $referralCode = null): array
+    public function execute(string $googleToken, ?string $referralCode = null, bool $hasAcceptedPolicy = false): array
     {
         $clientId = config('services.google.client_id');
 
@@ -42,7 +42,7 @@ class LoginUserByGoogleAction
             abort(401, 'Token Google invalide ou adresse e-mail non vérifiée.');
         }
 
-        return DB::transaction(function () use ($payload, $referralCode): array {
+        return DB::transaction(function () use ($payload, $referralCode, $hasAcceptedPolicy): array {
             $user = User::withTrashed()->where('google_id', $payload['sub'])->first();
 
             if (! $user) {
@@ -84,6 +84,7 @@ class LoginUserByGoogleAction
                 'password' => Str::random(64),
                 'google_id' => $payload['sub'],
                 'referral_code' => $referralCode,
+                'has_accepted_policy' => $hasAcceptedPolicy,
             ]);
 
             $result['user']->forceFill(['email_verified_at' => now()])->save();

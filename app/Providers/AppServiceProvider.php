@@ -23,6 +23,7 @@ use App\Policies\Referrals\ReferralPolicy;
 use App\Policies\Transfers\TransferPolicy;
 use App\Policies\Wallets\WalletPolicy;
 use Illuminate\Support\Facades\Gate;
+use Illuminate\Support\Facades\URL;
 use Illuminate\Support\ServiceProvider;
 
 class AppServiceProvider extends ServiceProvider
@@ -40,6 +41,10 @@ class AppServiceProvider extends ServiceProvider
      */
     public function boot(): void
     {
+        if (str_starts_with((string) config('app.url'), 'https://')) {
+            URL::forceScheme('https');
+        }
+
         Gate::policy(Wallet::class, WalletPolicy::class);
         Gate::policy(Recipient::class, RecipientPolicy::class);
         Gate::policy(RecipientAccount::class, RecipientAccountPolicy::class);

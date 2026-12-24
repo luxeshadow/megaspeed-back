@@ -3552,10 +3552,6 @@
                         "description": "Acceptation de la politique de confidentialité obligatoire pour toute nouvelle inscription",
                         "example": true
                     },
-                    "fullname": {
-                        "type": "string",
-                        "example": "Alice Dupont"
-                    },
                     "username": {
                         "type": "string",
                         "example": "alice_dupont"
@@ -3565,11 +3561,14 @@
                         "format": "email",
                         "example": "alice@example.com"
                     },
-                    "phone": {
-                        "type": "string",
-                        "example": "+15145550123"
-                    },
                     "password": {
+                        "type": "string",
+                        "format": "password",
+                        "minLength": 8,
+                        "writeOnly": true,
+                        "example": "Secret-password-123!"
+                    },
+                    "password_confirmation": {
                         "type": "string",
                         "format": "password",
                         "minLength": 8,
@@ -3583,11 +3582,10 @@
                     }
                 },
                 "required": [
-                    "fullname",
                     "username",
                     "email",
-                    "phone",
                     "password",
+                    "password_confirmation",
                     "has_accepted_policy"
                 ]
             },
@@ -4187,11 +4185,6 @@
                         "readOnly": true,
                         "example": 1
                     },
-                    "fullname": {
-                        "type": "string",
-                        "maxLength": 255,
-                        "example": "Alice Dupont"
-                    },
                     "username": {
                         "type": "string",
                         "maxLength": 255,
@@ -4202,12 +4195,6 @@
                         "format": "email",
                         "maxLength": 255,
                         "example": "alice@example.com"
-                    },
-                    "phone": {
-                        "type": "string",
-                        "nullable": true,
-                        "maxLength": 255,
-                        "example": "+15145550123"
                     },
                     "email_verified_at": {
                         "type": "string",
@@ -4262,10 +4249,8 @@
                     }
                 },
                 "required": [
-                    "fullname",
                     "username",
                     "email",
-                    "phone",
                     "password",
                     "status"
                 ]

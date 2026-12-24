@@ -29,9 +29,7 @@ class AuthActionsTest extends TestCase
         Mail::fake();
 
         $result = app(RegisterUserAction::class)->execute([
-            'fullname' => 'Alice',
             'username' => 'alice',
-            'phone' => '+15145550123',
             'has_accepted_policy' => true,
             'email' => 'alice@example.com',
             'password' => 'Secret-password-123!',
@@ -40,9 +38,8 @@ class AuthActionsTest extends TestCase
         $user = $result['user'];
         $this->assertSame('5.00', $result['wallet']->fresh()->balance);
         $this->assertDatabaseHas('wallet_transactions', ['wallet_id' => $result['wallet']->id, 'type' => 'bonus', 'direction' => 'credit', 'amount' => '5.00']);
-        $this->assertDatabaseHas('users', ['id' => $user->id, 'fullname' => 'Alice',
+        $this->assertDatabaseHas('users', ['id' => $user->id,
             'username' => 'alice',
-            'phone' => '+15145550123',
             'has_accepted_policy' => true, 'email' => 'alice@example.com']);
         $this->assertTrue(Hash::check('Secret-password-123!', $user->password));
         $this->assertTrue($user->hasRole(UserRolesEnum::CUSTOMER->value));

@@ -29,10 +29,8 @@ class RegisterUserAction
 
         return DB::transaction(function () use ($data): array {
             $user = User::create([
-                'fullname' => $data['fullname'],
                 'username' => $data['username'],
                 'email' => $data['email'],
-                'phone' => $data['phone'],
                 'password' => $data['password'],
                 'status' => 'active',
                 'has_accepted_policy' => true,

@@ -77,10 +77,8 @@ class LoginUserByGoogleAction
             }
 
             $result = $this->registerUser->execute([
-                'fullname' => $payload['name'] ?? 'Utilisateur Google',
                 'username' => 'user_'.Str::lower(Str::random(16)),
                 'email' => $payload['email'],
-                'phone' => null,
                 'password' => Str::random(64),
                 'google_id' => $payload['sub'],
                 'referral_code' => $referralCode,

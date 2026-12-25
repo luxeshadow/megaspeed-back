@@ -3021,11 +3021,6 @@
             "GoogleLoginRequest": {
                 "type": "object",
                 "properties": {
-                    "has_accepted_policy": {
-                        "type": "boolean",
-                        "description": "Acceptation de la politique de confidentialité obligatoire pour toute nouvelle inscription",
-                        "example": true
-                    },
                     "token": {
                         "type": "string",
                         "description": "ID token fourni par Google",

@@ -130,13 +130,13 @@
                 "tags": [
                     "Auth"
                 ],
-                "summary": "Envoyer le code de réinitialisation par e-mail",
+                "summary": "Envoyer ou renvoyer le code de réinitialisation par e-mail",
                 "operationId": "forgotPassword",
                 "requestBody": {
                     "content": {
                         "application/json": {
                             "schema": {
-                                "$ref": "#/components/schemas/SendOtpRequest"
+                                "$ref": "#/components/schemas/ForgotUserPasswordRequest"
                             }
                         }
                     },
@@ -145,44 +145,6 @@
                 "responses": {
                     "200": {
                         "description": "Un code de 6 caractères valable 10 minutes est envoyé si le compte existe",
-                        "content": {
-                            "application/json": {
-                                "schema": {
-                                    "$ref": "#/components/schemas/MessageResponse"
-                                }
-                            }
-                        }
-                    },
-                    "422": {
-                        "description": "Données invalides ou opération refusée"
-                    },
-                    "429": {
-                        "description": "Trop de demandes ou de tentatives"
-                    }
-                },
-                "security": []
-            }
-        },
-        "/api/auth/resend-otp": {
-            "post": {
-                "tags": [
-                    "Auth"
-                ],
-                "summary": "Renvoyer un nouveau code",
-                "operationId": "resendOtp",
-                "requestBody": {
-                    "content": {
-                        "application/json": {
-                            "schema": {
-                                "$ref": "#/components/schemas/SendOtpRequest"
-                            }
-                        }
-                    },
-                    "required": true
-                },
-                "responses": {
-                    "200": {
-                        "description": "Le nouveau code remplace le précédent",
                         "content": {
                             "application/json": {
                                 "schema": {
@@ -3043,6 +3005,19 @@
                     "rate"
                 ]
             },
+            "ForgotUserPasswordRequest": {
+                "type": "object",
+                "properties": {
+                    "email": {
+                        "type": "string",
+                        "format": "email",
+                        "example": "alice@example.com"
+                    }
+                },
+                "required": [
+                    "email"
+                ]
+            },
             "GoogleLoginRequest": {
                 "type": "object",
                 "properties": {
@@ -3624,19 +3599,6 @@
                     "token",
                     "password",
                     "password_confirmation"
-                ]
-            },
-            "SendOtpRequest": {
-                "type": "object",
-                "properties": {
-                    "email": {
-                        "type": "string",
-                        "format": "email",
-                        "example": "alice@example.com"
-                    }
-                },
-                "required": [
-                    "email"
                 ]
             },
             "StoreCountryRequest": {

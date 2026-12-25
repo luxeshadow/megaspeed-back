@@ -4,7 +4,7 @@ namespace App\Http\Requests\Auth;
 
 use Illuminate\Foundation\Http\FormRequest;
 
-class SendUserOtpRequest extends FormRequest
+class ForgotUserPasswordRequest extends FormRequest
 {
     public function authorize(): bool
     {

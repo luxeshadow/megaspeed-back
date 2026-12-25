@@ -2,11 +2,11 @@
 
 namespace Tests\Feature;
 
+use App\Actions\Auth\ForgotUserPasswordAction;
 use App\Actions\Auth\LoginUserAction;
 use App\Actions\Auth\LogoutUserAction;
 use App\Actions\Auth\RegisterUserAction;
 use App\Actions\Auth\ResetUserPasswordAction;
-use App\Actions\Auth\SendUserOtpAction;
 use App\Actions\Auth\VerifyUserOtpAction;
 use App\Enums\Users\UserRolesEnum;
 use App\Mail\OtpMail;
@@ -113,7 +113,7 @@ class AuthActionsTest extends TestCase
     private function resetToken(User $user): string
     {
         Mail::fake();
-        app(SendUserOtpAction::class)->execute($user);
+        app(ForgotUserPasswordAction::class)->execute($user);
         $mail = Mail::sent(OtpMail::class)->first();
 
         return app(VerifyUserOtpAction::class)->execute($user->email, $mail->otp);
@@ -123,7 +123,7 @@ class AuthActionsTest extends TestCase
     {
         $user = User::factory()->create();
         Mail::fake();
-        app(SendUserOtpAction::class)->execute($user);
+        app(ForgotUserPasswordAction::class)->execute($user);
 
         Mail::assertSent(OtpMail::class, function (OtpMail $mail) use ($user): bool {
             $this->assertMatchesRegularExpression('/^[A-Z0-9]{6}$/', $mail->otp);
@@ -138,10 +138,10 @@ class AuthActionsTest extends TestCase
     {
         $user = User::factory()->create();
         Mail::fake();
-        app(SendUserOtpAction::class)->execute($user);
+        app(ForgotUserPasswordAction::class)->execute($user);
 
         try {
-            app(SendUserOtpAction::class)->execute($user);
+            app(ForgotUserPasswordAction::class)->execute($user);
             $this->fail('Un second envoi immédiat doit être refusé.');
         } catch (HttpException $exception) {
             $this->assertSame(429, $exception->getStatusCode());

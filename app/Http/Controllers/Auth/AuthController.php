@@ -2,19 +2,18 @@
 
 namespace App\Http\Controllers\Auth;
 
+use App\Actions\Auth\ForgotUserPasswordAction;
 use App\Actions\Auth\LoginUserAction;
 use App\Actions\Auth\LoginUserByGoogleAction;
 use App\Actions\Auth\LogoutUserAction;
 use App\Actions\Auth\RegisterUserAction;
-use App\Actions\Auth\ResendUserOtpAction;
 use App\Actions\Auth\ResetUserPasswordAction;
-use App\Actions\Auth\SendUserOtpAction;
 use App\Actions\Auth\VerifyUserOtpAction;
 use App\Http\Controllers\Controller;
+use App\Http\Requests\Auth\ForgotUserPasswordRequest;
 use App\Http\Requests\Auth\LoginUserByGoogleRequest;
 use App\Http\Requests\Auth\LoginUserRequest;
 use App\Http\Requests\Auth\ResetUserPasswordRequest;
-use App\Http\Requests\Auth\SendUserOtpRequest;
 use App\Http\Requests\Auth\StoreUserRequest;
 use App\Http\Requests\Auth\VerifyUserOtpRequest;
 use App\Models\User;
@@ -40,7 +39,7 @@ class AuthController extends Controller
         return response()->json($action->execute($data['token'], $data['referral_code'] ?? null, (bool) ($data['has_accepted_policy'] ?? false)));
     }
 
-    public function forgotPassword(SendUserOtpRequest $request, SendUserOtpAction $action): JsonResponse
+    public function forgotPassword(ForgotUserPasswordRequest $request, ForgotUserPasswordAction $action): JsonResponse
     {
         $user = User::where('email', $request->validated('email'))->first();
 
@@ -49,17 +48,6 @@ class AuthController extends Controller
         }
 
         return response()->json(['message' => 'Si un compte existe avec cette adresse, un code a été envoyé.']);
-    }
-
-    public function resendOtp(SendUserOtpRequest $request, ResendUserOtpAction $action): JsonResponse
-    {
-        $user = User::where('email', $request->validated('email'))->first();
-
-        if ($user) {
-            $action->execute($user);
-        }
-
-        return response()->json(['message' => 'Si un compte existe avec cette adresse, un nouveau code a été envoyé.']);
     }
 
     public function verifyOtp(VerifyUserOtpRequest $request, VerifyUserOtpAction $action): JsonResponse

@@ -9,7 +9,7 @@ use Illuminate\Support\Facades\Mail;
 use Illuminate\Support\Facades\RateLimiter;
 use Illuminate\Support\Str;
 
-class SendUserOtpAction
+class ForgotUserPasswordAction
 {
     public function execute(User $user): void
     {

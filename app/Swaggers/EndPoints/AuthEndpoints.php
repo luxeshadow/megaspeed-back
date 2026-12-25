@@ -66,31 +66,13 @@ use OpenApi\Spec as OA;
     method: 'post',
     operationId: 'forgotPassword',
     tags: ['Auth'],
-    summary: 'Envoyer le code de réinitialisation par e-mail',
+    summary: 'Envoyer ou renvoyer le code de réinitialisation par e-mail',
     security: [],
     requestBody: new OA\RequestBody(required: true, content: new OA\MediaType(
-        mediaType: 'application/json', schema: new OA\Schema(ref: '#/components/schemas/SendOtpRequest'),
+        mediaType: 'application/json', schema: new OA\Schema(ref: '#/components/schemas/ForgotUserPasswordRequest'),
     )),
     responses: [
         new OA\Response(response: 200, description: 'Un code de 6 caractères valable 10 minutes est envoyé si le compte existe', content: new OA\MediaType(
-            mediaType: 'application/json', schema: new OA\Schema(ref: '#/components/schemas/MessageResponse'),
-        )),
-        new OA\Response(response: 422, description: 'Données invalides ou opération refusée'),
-        new OA\Response(response: 429, description: 'Trop de demandes ou de tentatives'),
-    ],
-)]
-#[OA\Operation(
-    path: '/api/auth/resend-otp',
-    method: 'post',
-    operationId: 'resendOtp',
-    tags: ['Auth'],
-    summary: 'Renvoyer un nouveau code',
-    security: [],
-    requestBody: new OA\RequestBody(required: true, content: new OA\MediaType(
-        mediaType: 'application/json', schema: new OA\Schema(ref: '#/components/schemas/SendOtpRequest'),
-    )),
-    responses: [
-        new OA\Response(response: 200, description: 'Le nouveau code remplace le précédent', content: new OA\MediaType(
             mediaType: 'application/json', schema: new OA\Schema(ref: '#/components/schemas/MessageResponse'),
         )),
         new OA\Response(response: 422, description: 'Données invalides ou opération refusée'),

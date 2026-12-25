@@ -18,7 +18,6 @@ Route::prefix('auth')->name('auth.')->group(function () {
         Route::post('login', [AuthController::class, 'login'])->name('login');
         Route::post('login/google', [AuthController::class, 'loginByGoogle'])->name('google');
         Route::post('forgot-password', [AuthController::class, 'forgotPassword'])->name('forgot-password');
-        Route::post('resend-otp', [AuthController::class, 'resendOtp'])->name('resend-otp');
         Route::post('verify-otp', [AuthController::class, 'verifyOtp'])->name('verify-otp');
         Route::post('reset-password', [AuthController::class, 'resetPassword'])->name('reset-password');
     });
